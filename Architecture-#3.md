@@ -28,7 +28,7 @@ In the period after, write results to register file.
 
 # Main Module
 
-This is where each part of the architecture been assembled together. All the modules are declared with implicit port connection, which makes the code significantly cleaner and simpler compares to the previous two architecture. It also generates the generates the clock and reset signal for testing, remove the need for a separated test-bench file.
+This is where each part of the architecture been assembled together. All the modules are declared with implicit port connection, which makes the code significantly cleaner and simpler compares to the previous two architecture. It also generates the clock and reset signal for testing, remove the need for a separated test-bench file.
 
 # Instruction Decode Module
 
