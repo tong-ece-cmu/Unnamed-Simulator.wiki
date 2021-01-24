@@ -1,4 +1,9 @@
-The Assembler is written in Python. It's written for generating binary instruction memory file for hardware simulation. All comment must start with semicolon. They must on their own line, meaning don't put comment after some instructions.
+The Assembler is written in Python. It's made for generating binary instruction for memory file, which is then used for hardware simulation. 
+
+# Table of Contents
+- [Assembly Syntax](#Assembly-Syntax)
+- [Assembly Code Example](#Assembly-Code-Example)
+- [Assembler Structure](#Assembler-Structure)
 
 # Assembly Syntax
 The Assembler accepts the Assembly code syntax shown below. ```unimplemented``` means the Assembler can't handle this instruction. I will implement them as the need arrives. 
@@ -6,6 +11,8 @@ The Assembler accepts the Assembly code syntax shown below. ```unimplemented``` 
 For the implemented instructions, there is a note after the hyphen '-' that will hint on what this instruction does. For the detailed information on the instruction, see RISC-V ISA documentation. There is a copy of the ISA specification in the Github repository. 
 
 Some implemented instructions has ```- untested``` in the end, it just means I haven't manually check the result of the assembler yet. 
+
+Also, this assembler support comments. All comments must start with semicolon. They must on their own line, meaning don't put comment after instruction.
 ```
 Assembly Syntax
 LUI     unimplemented
@@ -116,3 +123,42 @@ In the end, register one will store 6.
 
 # Assembler Structure
 
+The assembler makes extensive use of the Python built-in RE package. The following code block is the heart and soul of the assembler.
+```python
+import re
+asem = '''some assembly code'''
+for s in asem.splitlines():
+    tokens = re.split(', +| |,', s)
+    if tokens[0][0] == ';':
+        continue
+    oprd = getOperands(tokens)
+    mc = getMachineCode(tokens, oprd)
+    printHex(mc)
+```
+So the splitlines method from string converts each line of assembly code into list of strings.
+
+Next, for each line of assembly code (the s variable), we use split from RE package to extract words. If we observe the example assembly code below, we can see that there are four piece of info: Opcode, destination register, source register, and immediate value. The split method will create a list of those important info, by separating the line on comma, space, or comma followed by a lot of space.
+```
+ADDI x1, x1, 1
+```
+
+Then if the first character of the first token is a semicolon, skip this line, as this is a comment.
+
+Next, the `getOperands()` method I wrote will convert the register and immediate from string to integer.
+
+Then the `getMachineCode()` method will create the machine code for this line of instruction. The returned result is a 32-bit integer.
+
+Then the `printHex()` method will print the machine code into proper format into console, and I will copy and paste them into the simulator test case file for testing.
+
+Let's look at one example case in the `getMachineCode()` method:
+```python
+if (token[0].lower() == 'lw'):
+    opcode = 0x03
+    funct3 = 0x2
+    rd = oprd[0]
+    rs1 = oprd[1]
+    imm = oprd[2]
+    mc = imm << 20 | rs1 << 15 | funct3 << 12 | rd << 7 | opcode
+```
+
+Here, we see it's a LW instruction. From the spec, we know its opcode and funct3 value. Then we do some bitwise shift and or to form our binary code.
