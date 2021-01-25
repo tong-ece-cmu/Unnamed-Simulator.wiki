@@ -8,6 +8,8 @@
 - [Instruction Decode Module](#Instruction-Decode-Module)
 - [DRAM Module](#DRAM-Module)
 - [Cache Module](#Cache-Module)
+    - [Address Fields](#Address-Fields)
+    - [Write Policy](#Write-Policy)
 
 # Brief Cycle Outline
 
@@ -56,3 +58,34 @@ The DRAM currently has 64 bytes of storage space. It's tiny. We can change it to
 # Cache Module
 
 The cache module is responsible for generating the address signal for the DRAM and keeping track of the used data block. 
+
+## Address Fields
+
+Recovering from BSOD.
+
+## Write Policy
+
+There are a few cases we need to think about. When we have a LOAD instruction and cache hit. When we have a LOAD instruction and cache miss. When we have a Store instruction and cache hit. When we have a Store instruction and cache miss.
+
+PLAN A
+- When we have a LOAD instruction and cache hit. We just read from the cache.
+
+- When we have a LOAD instruction and cache miss. Write old cache data if valid, tell the DRAM to read. Store DRAM data and present the data to CPU.
+
+- When we have a Store instruction and cache hit. We just put the data in cache.
+
+- When we have a Store instruction and cache miss. Write old cache data if valid, tell the DRAM to read data. Stroe DRAM data in cache and overwrite it.
+
+PLAN B
+- When we have a LOAD instruction and cache hit. We just read from the cache.
+
+- When we have a LOAD instruction and cache miss. Tell the DRAM to read. Store DRAM data and present the data to CPU.
+
+- When we have a Store instruction and cache hit. We write the whole block with new data to DRAM.
+
+- When we have a Store instruction and cache miss. Tell the DRAM to read data. Stroe DRAM data in cache and write block with new data back to DRAM.
+
+So PLAN A is 0, 2, 0, 2 and PLAN B is 0, 1, 1, 2. The number indicates the DRAM access time. PLAN B is optimized for reading while PLAN A is equal share in delay. It's possible to devise a PLAN that optimize for writing, but that would require a lot more change in hardware structure.
+
+We implemented PLAN A, it's more balanced and gives the programmer more predictable delay.
+
